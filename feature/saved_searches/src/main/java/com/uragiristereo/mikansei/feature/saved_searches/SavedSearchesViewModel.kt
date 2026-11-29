@@ -7,9 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uragiristereo.mikansei.core.domain.module.danbooru.DanbooruRepository
 import com.uragiristereo.mikansei.core.domain.module.danbooru.entity.SavedSearch
+import com.uragiristereo.mikansei.core.model.Constants
+import com.uragiristereo.mikansei.core.model.paging.Page
+import com.uragiristereo.mikansei.core.model.paging.Pager
 import com.uragiristereo.mikansei.core.model.result.Result
-import com.uragiristereo.mikansei.core.ui.entity.ImmutableList
-import com.uragiristereo.mikansei.core.ui.entity.immutableListOf
+import com.uragiristereo.mikansei.core.model.result.mapSuccess
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -21,16 +23,43 @@ class SavedSearchesViewModel(
     private val channel = Channel<Event>()
     val event = channel.receiveAsFlow()
 
-    var isLoading by mutableStateOf(false); private set
-    var items by mutableStateOf<ImmutableList<SavedSearch>>(immutableListOf()); private set
+    private val pager = Pager(
+        scope = viewModelScope,
+        itemKey = SavedSearch::id,
+        loadPage = { page, forceRefresh ->
+            danbooruRepository.getSavedSearches(
+                forceRefresh = forceRefresh,
+                page = page,
+            ).mapSuccess { result ->
+                Page(
+                    items = result.items,
+                    canLoadMore = result.items.size == Constants.ITEMS_PER_PAGE,
+                    isStale = result.isFromCache,
+                )
+            }
+        },
+    )
+
+    val items = pager.state
+
+    var isDeleting by mutableStateOf(false); private set
     var expandedItemId by mutableStateOf<Int?>(null); private set
 
     init {
-        getSavedSearches(refresh = false)
+        pager.load()
     }
 
     fun refreshSavedSearches() {
-        getSavedSearches(refresh = true)
+        expandedItemId = null
+        pager.refresh()
+    }
+
+    fun loadMoreSavedSearches() {
+        pager.loadMore()
+    }
+
+    fun retry() {
+        pager.retry()
     }
 
     fun onExpandedItemIdChange(value: Int?) {
@@ -39,11 +68,9 @@ class SavedSearchesViewModel(
 
     fun deleteSavedSearch(id: Int) {
         viewModelScope.launch {
-            isLoading = true
+            isDeleting = true
 
-            val result = danbooruRepository.deleteSavedSearch(id = id)
-
-            when (result) {
+            when (val result = danbooruRepository.deleteSavedSearch(id = id)) {
                 is Result.Success -> {
                     refreshSavedSearches()
                     channel.send(Event.OnDeleteSuccess)
@@ -60,41 +87,7 @@ class SavedSearchesViewModel(
                 }
             }
 
-            if (result !is Result.Success) {
-                isLoading = false
-            }
-        }
-    }
-
-    private fun getSavedSearches(refresh: Boolean) {
-        viewModelScope.launch {
-            isLoading = true
-            var isFromCache = false
-            val result = danbooruRepository.getSavedSearches(forceRefresh = refresh)
-
-            when (result) {
-                is Result.Success -> {
-                    items = immutableListOf(result.data.items)
-                    isFromCache = result.data.isFromCache
-                }
-
-                is Result.Failed -> {
-                    Timber.d(result.message)
-                    channel.send(Event.OnFailed(result.message))
-                }
-
-                is Result.Error -> {
-                    Timber.d((result.t))
-                    channel.send(Event.OnFailed(result.t.toString()))
-                }
-            }
-
-            if (isFromCache) {
-                refreshSavedSearches()
-            } else {
-                expandedItemId = null
-                isLoading = false
-            }
+            isDeleting = false
         }
     }
 
