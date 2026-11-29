@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
-import com.uragiristereo.mikansei.core.domain.module.danbooru.entity.ProfileSettingsField
 import com.uragiristereo.mikansei.core.domain.usecase.PerformLoginUseCase
 import com.uragiristereo.mikansei.core.domain.usecase.UpdateUserSettingsUseCase
 import com.uragiristereo.mikansei.core.model.result.Result
@@ -41,16 +40,6 @@ class LoginViewModel(
             loginState = LoginState.LoggingIn
 
             loginState = when (val result = performLoginUseCase(name, apiKey)) {
-                is Result.Success -> LoginState.Success
-                is Result.Failed -> LoginState.Failed(message = result.message)
-                is Result.Error -> LoginState.Failed(message = result.t.toString())
-            }
-        }
-    }
-
-    private fun forceEnableSafeMode() {
-        viewModelScope.launch {
-            when (val result = updateUserSettingsUseCase(data = ProfileSettingsField(enableSafeMode = true))) {
                 is Result.Success -> LoginState.Success
                 is Result.Failed -> LoginState.Failed(message = result.message)
                 is Result.Error -> LoginState.Failed(message = result.t.toString())

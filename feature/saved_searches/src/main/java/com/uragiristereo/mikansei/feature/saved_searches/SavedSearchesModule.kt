@@ -18,10 +18,10 @@ import com.uragiristereo.mikansei.feature.saved_searches.delete.DeleteSavedSearc
 import com.uragiristereo.mikansei.feature.saved_searches.list.SavedSearchesListItemActions
 import com.uragiristereo.mikansei.feature.saved_searches.new_or_edit.NewOrEditSavedSearchScreen
 import com.uragiristereo.mikansei.feature.saved_searches.new_or_edit.NewOrEditSavedSearchViewModel
-import org.koin.androidx.compose.defaultExtras
 import org.koin.androidx.compose.koinViewModel
-import org.koin.androidx.viewmodel.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import org.koin.viewmodel.defaultExtras
 
 val savedSearchesModule = module {
     viewModelOf(::SavedSearchesViewModel)

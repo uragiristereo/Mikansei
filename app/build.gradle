@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId "com.uragiristereo.mikansei"
-        targetSdk 36
+        targetSdk 37
         versionName "1.1.2"
         versionCode 108
 
@@ -110,6 +110,8 @@ dependencies {
     implementation(libs.bundles.koin)
     implementation(libs.accompanist.permissions)
     implementation(libs.bundles.coil)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.network.cache.control)
     implementation(libs.timber)
     implementation(libs.kotlinx.serialization.json)
     playImplementation(platform(libs.firebase.bom))

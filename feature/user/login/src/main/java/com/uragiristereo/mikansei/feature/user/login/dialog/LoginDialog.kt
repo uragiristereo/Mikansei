@@ -37,7 +37,6 @@ internal fun LoginDialog(
                     text = when (state) {
                         LoginState.LoggingIn -> "Logging in..."
                         is LoginState.Failed -> "Login failed!"
-                        else -> ""
                     },
                 )
             },
@@ -45,7 +44,6 @@ internal fun LoginDialog(
                 when (state) {
                     LoginState.LoggingIn -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     is LoginState.Failed -> Text(text = state.message)
-                    else -> {}
                 }
             },
             buttons = {
@@ -77,7 +75,6 @@ internal fun LoginDialog(
                                     Text(text = "Ok".uppercase())
                                 },
                             )
-                        else -> {}
                     }
                 }
             },
