@@ -10,8 +10,8 @@ import com.uragiristereo.mikansei.core.model.result.Result
 import com.uragiristereo.mikansei.feature.about.domain.AboutRepository
 import com.uragiristereo.mikansei.feature.about.domain.entity.GitHubContributor
 import kotlinx.coroutines.launch
-import org.koin.androidx.scope.ScopeViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.viewmodel.scope.ScopeViewModel
 
 @OptIn(KoinExperimentalAPI::class)
 class AboutViewModel(
