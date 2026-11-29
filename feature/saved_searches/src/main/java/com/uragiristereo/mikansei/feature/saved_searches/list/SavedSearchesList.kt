@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uragiristereo.mikansei.core.domain.module.danbooru.entity.SavedSearch
 import com.uragiristereo.mikansei.core.model.paging.PagingState
+import com.uragiristereo.mikansei.core.ui.composable.DelayedProgressIndicator
 import com.uragiristereo.mikansei.core.ui.composable.SettingTip
 import com.uragiristereo.mikansei.core.ui.extension.plus
 
@@ -68,7 +69,17 @@ fun SavedSearchesList(
         }
 
         when {
-            state.loading == PagingState.Loading.Initial || state.loading == PagingState.Loading.More -> {
+            state.loading == PagingState.Loading.Initial -> {
+                item(key = "initial.loading") {
+                    DelayedProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                    )
+                }
+            }
+
+            state.loading == PagingState.Loading.More -> {
                 item {
                     Box(
                         contentAlignment = Alignment.Center,
