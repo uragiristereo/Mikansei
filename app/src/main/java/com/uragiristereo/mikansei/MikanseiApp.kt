@@ -3,11 +3,16 @@ package com.uragiristereo.mikansei
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
-import coil.ImageLoader
-import coil.ImageLoaderFactory
-import coil.disk.DiskCache
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.ExperimentalCoilApi
+import coil3.disk.DiskCache
+import coil3.disk.directory
+import coil3.network.cachecontrol.CacheControlCacheStrategy
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.uragiristereo.mikansei.core.domain.module.network.NetworkRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -16,7 +21,7 @@ import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import timber.log.Timber
 
-class MikanseiApp : Application(), ImageLoaderFactory, KoinComponent {
+class MikanseiApp : Application(), SingletonImageLoader.Factory, KoinComponent {
     private val networkRepository: NetworkRepository by inject()
 
     override fun onCreate() {
@@ -37,7 +42,8 @@ class MikanseiApp : Application(), ImageLoaderFactory, KoinComponent {
         }
     }
 
-    override fun newImageLoader(): ImageLoader {
+    @OptIn(ExperimentalCoilApi::class)
+    override fun newImageLoader(context: Context): ImageLoader {
         return ImageLoader.Builder(context = this)
             .diskCache {
                 DiskCache.Builder()
@@ -45,8 +51,14 @@ class MikanseiApp : Application(), ImageLoaderFactory, KoinComponent {
                     .maxSizeBytes(256L * 1024 * 1024)
                     .build()
             }
-            .respectCacheHeaders(enable = true)
-            .okHttpClient(networkRepository.okHttpClientImage)
+            .components {
+                add(
+                    OkHttpNetworkFetcherFactory(
+                        callFactory = networkRepository::okHttpClientImage,
+                        cacheStrategy = ::CacheControlCacheStrategy,
+                    )
+                )
+            }
             .build()
     }
 }
