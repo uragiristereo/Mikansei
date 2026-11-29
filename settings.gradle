@@ -13,7 +13,7 @@ plugins {
 android {
     buildToolsVersion = "36.0.0"
     compileSdk = 36
-    minSdk = 23
+    minSdk = 24
 }
 
 def localProperties = new Properties()
