@@ -10,13 +10,19 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
+import androidx.compose.material.SnackbarDuration
+import androidx.compose.material.SnackbarResult
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -26,6 +32,7 @@ import com.uragiristereo.mikansei.core.product.component.ProductNavigationBarSpa
 import com.uragiristereo.mikansei.core.product.component.ProductPullRefreshIndicator
 import com.uragiristereo.mikansei.core.resources.R
 import com.uragiristereo.mikansei.core.ui.LocalScaffoldState
+import com.uragiristereo.mikansei.core.ui.composable.LoadMoreEffect
 import com.uragiristereo.mikansei.feature.saved_searches.core.SavedSearchesTopAppBar
 import com.uragiristereo.mikansei.feature.saved_searches.list.SavedSearchesList
 import com.uragiristereo.mikansei.feature.saved_searches.list.SavedSearchesListItemActions
@@ -41,11 +48,36 @@ fun SavedSearchesScreen(
     actions: SavedSearchesListItemActions,
     viewModel: SavedSearchesViewModel = koinViewModel(),
 ) {
+    val items by viewModel.items.collectAsState()
+    val isRefreshing = items.isRefreshing || viewModel.isDeleting
+
     val scaffoldState = LocalScaffoldState.current
     val pullRefreshState = rememberPullRefreshState(
-        refreshing = viewModel.isLoading,
+        refreshing = isRefreshing,
         onRefresh = viewModel::refreshSavedSearches,
     )
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
+    LoadMoreEffect(
+        listState = listState,
+        enabled = items.isLoadMoreAllowed,
+        onLoadMore = viewModel::loadMoreSavedSearches,
+    )
+
+    LaunchedEffect(key1 = items.error) {
+        val error = items.error ?: return@LaunchedEffect
+
+        val result = scaffoldState.snackbarHostState.showSnackbar(
+            message = "Error $error",
+            actionLabel = "Retry",
+            duration = SnackbarDuration.Long,
+        )
+
+        if (result == SnackbarResult.ActionPerformed) {
+            viewModel.retry()
+        }
+    }
 
     LaunchedEffect(key1 = Unit) {
         viewModel.event.collect { event ->
@@ -74,7 +106,12 @@ fun SavedSearchesScreen(
         topBar = {
             SavedSearchesTopAppBar(
                 onNavigateBack = onNavigateBack,
-                onRefreshClick = viewModel::refreshSavedSearches,
+                onRefreshClick = {
+                    scope.launch {
+                        listState.animateScrollToItem(0)
+                        viewModel.refreshSavedSearches()
+                    }
+                },
                 onBrowseAllClick = {
                     actions.onQueryClick("search:all ")
                 },
@@ -105,8 +142,8 @@ fun SavedSearchesScreen(
                 .pullRefresh(pullRefreshState),
         ) {
             SavedSearchesList(
-                isLoading = viewModel.isLoading,
-                items = viewModel.items,
+                listState = listState,
+                state = items,
                 contentPadding = innerPadding,
                 expandedItemId = viewModel.expandedItemId,
                 onExpandedItemIdChange = viewModel::onExpandedItemIdChange,
@@ -120,7 +157,7 @@ fun SavedSearchesScreen(
                     .padding(innerPadding),
             ) {
                 ProductPullRefreshIndicator(
-                    refreshing = viewModel.isLoading,
+                    refreshing = isRefreshing,
                     state = pullRefreshState,
                 )
             }

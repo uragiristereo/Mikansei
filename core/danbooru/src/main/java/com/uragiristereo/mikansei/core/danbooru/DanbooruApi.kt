@@ -151,6 +151,8 @@ interface DanbooruApi {
     suspend fun getSavedSearches(
         @Header("force-cache") forceCache: Boolean = true,
         @Header("force-refresh") forceRefresh: Boolean,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int = Constants.ITEMS_PER_PAGE,
     ): Response<List<DanbooruSavedSearch>>
 
     @POST("/saved_searches.json")

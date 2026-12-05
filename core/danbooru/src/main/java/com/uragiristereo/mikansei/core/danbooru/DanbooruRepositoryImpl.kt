@@ -309,16 +309,24 @@ class DanbooruRepositoryImpl(
         client.deleteFavoriteGroup(favoriteGroupId)
     }
 
-    override suspend fun getSavedSearches(forceRefresh: Boolean): Result<SavedSearch.Result> {
-        val response = client.getSavedSearches(forceRefresh = forceRefresh)
+    override suspend fun getSavedSearches(
+        forceRefresh: Boolean,
+        page: Int,
+    ): Result<SavedSearch.Result> {
+        var isFromCache = false
 
         return resultOf {
-            response
+            client.getSavedSearches(
+                forceRefresh = forceRefresh,
+                page = page,
+            ).also { response ->
+                isFromCache = response.raw().cacheResponse != null
+                        && response.raw().networkResponse == null
+            }
         }.mapSuccess {
             SavedSearch.Result(
                 items = it.toSavedSearchList(),
-                isFromCache = response.raw().cacheResponse != null
-                        && response.raw().networkResponse == null,
+                isFromCache = isFromCache,
             )
         }
     }

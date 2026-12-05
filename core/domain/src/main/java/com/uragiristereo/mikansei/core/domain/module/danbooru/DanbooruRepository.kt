@@ -60,7 +60,7 @@ interface DanbooruRepository {
 
     suspend fun deleteFavoriteGroup(favoriteGroupId: Int): Result<Unit>
 
-    suspend fun getSavedSearches(forceRefresh: Boolean): Result<SavedSearch.Result>
+    suspend fun getSavedSearches(forceRefresh: Boolean, page: Int): Result<SavedSearch.Result>
 
     suspend fun createNewSavedSearch(query: String, labels: List<String>): Result<Unit>
 
