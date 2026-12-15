@@ -6,12 +6,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class DanbooruTagAutoComplete(
-    @SerialName("type")
-    val type: String,
-
-    @SerialName("label")
-    val label: String,
-
     @SerialName("value")
     val value: String,
 

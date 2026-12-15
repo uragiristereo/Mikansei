@@ -14,20 +14,10 @@ data class DanbooruFavoriteGroup(
     @SerialName("name")
     val name: String,
 
-    @SerialName("creator_id")
-    val creatorId: Int,
-
     @SerialName("post_ids")
     val postIds: List<Int>,
-
-    @SerialName("created_at")
-    @Serializable(DanbooruDateSerializer::class)
-    val createdAt: OffsetDateTime,
 
     @SerialName("updated_at")
     @Serializable(DanbooruDateSerializer::class)
     val updatedAt: OffsetDateTime,
-
-    @SerialName("is_public")
-    val isPublic: Boolean,
 )
