@@ -16,16 +16,4 @@ data class DanbooruTag(
 
     @SerialName("category")
     val category: Int,
-
-    @SerialName("created_at")
-    val createdAt: String,
-
-    @SerialName("updated_at")
-    val updatedAt: String,
-
-    @SerialName("is_deprecated")
-    val isDeprecated: Boolean,
-
-    @SerialName("words")
-    val words: List<String>,
 )

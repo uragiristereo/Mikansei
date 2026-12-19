@@ -6,9 +6,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class DanbooruFavorite(
-    @SerialName("id")
-    val id: Int,
-
     @SerialName("user_id")
     val userId: Int,
 
