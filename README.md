@@ -8,7 +8,7 @@
 
 **Danbooru** is an image board website for anime-style artworks with tagging system that makes organizing easier. You can easily browse your favorite characters or real artists here.
 
-[<img alt="Get it on GitHub" height="80" src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png">](https://github.com/uragiristereo/Mikansei/releases/download/109-1.1.3/Mikansei_v1.1.3_109-oss.apk)
+[<img alt="Get it on GitHub" height="80" src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png">](https://github.com/uragiristereo/Mikansei/releases/download/110-1.1.4/Mikansei_v1.1.4_110-oss.apk)
 
 ## Screenshots
 
@@ -49,11 +49,11 @@
 
 ## Download
 
-- Version: **1.1.3** (109)
-- Updated at: 2026-12-05
+- Version: **1.1.4** (110)
+- Updated at: 2026-12-19
 - Min. Android version: Android 7.0 Nougat (API level 24)
-- Download: [APK](https://github.com/uragiristereo/Mikansei/releases/download/109-1.1.3/Mikansei_v1.1.3_109-oss.apk)
-- Changelogs: [here](https://github.com/uragiristereo/Mikansei/releases/tag/109-1.1.3)
+- Download: [APK](https://github.com/uragiristereo/Mikansei/releases/download/110-1.1.4/Mikansei_v1.1.4_110-oss.apk)
+- Changelogs: [here](https://github.com/uragiristereo/Mikansei/releases/tag/110-1.1.4)
 
 ## Tech Stacks
 
